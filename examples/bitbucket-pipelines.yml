@@ -1,0 +1,17 @@
+# Copy this into your repository. See README.md for the settings.
+definitions:
+  steps:
+    - step: &eyeon
+        name: eyeon
+        image: node:24-alpine
+        script:
+          - export EYEON_REPORT_DIR=test-results
+          - if [ -z "$BITBUCKET_PR_ID" ]; then export EYEON_RECORD=true; fi
+          - E=$(mktemp -d) && wget -qO- https://github.com/securithm/eyeon-inventory-action/archive/v1.tar.gz | tar -xz -C "$E" --strip-components=1 && node "$E/index.js"
+pipelines:
+  pull-requests:
+    '**':
+      - step: *eyeon
+  branches:
+    main:
+      - step: *eyeon

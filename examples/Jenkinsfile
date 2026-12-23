@@ -1,0 +1,27 @@
+// Copy this into your repository. See README.md for the settings.
+pipeline {
+  agent any
+  stages {
+    stage('eyeon') {
+      agent { docker { image 'node:24-alpine' } }
+      environment {
+        EYEON_PROJECT_KEY = credentials('EYEON_PROJECT_KEY')
+        EYEON_REPORT_DIR = 'eyeon-report'
+        EYEON_ON_INCOMPLETE = 'fail'
+        EYEON_RECORD = "${env.BRANCH_NAME == 'main'}"
+      }
+      steps {
+        script {
+          def code = sh(returnStatus: true, script: '''
+            E=$(mktemp -d) && wget -qO- https://github.com/securithm/eyeon-inventory-action/archive/v1.tar.gz | tar -xz -C "$E" --strip-components=1 && node "$E/index.js"
+          ''')
+          if (code == 3) { unstable('eyeon: analysis not finished') }
+          else if (code != 0) { error("eyeon: exit code ${code}") }
+        }
+      }
+      post {
+        always { junit allowEmptyResults: true, testResults: 'eyeon-report/junit.xml' }
+      }
+    }
+  }
+}

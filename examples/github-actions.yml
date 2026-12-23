@@ -1,0 +1,16 @@
+# Copy this into your repository. See README.md for the settings.
+name: eyeon
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  eyeon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: securithm/eyeon-inventory-action@v1
+        with:
+          project-key: ${{ secrets.EYEON_PROJECT_KEY }}

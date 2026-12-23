@@ -1,0 +1,20 @@
+# Copy this into your repository. See README.md for the settings.
+eyeon:
+  stage: test
+  image: node:24-alpine
+  variables:
+    EYEON_REPORT_DIR: eyeon-report
+    EYEON_ON_INCOMPLETE: fail
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - E=$(mktemp -d) && wget -qO- https://github.com/securithm/eyeon-inventory-action/archive/v1.tar.gz | tar -xz -C "$E" --strip-components=1 && node "$E/index.js"
+  allow_failure:
+    exit_codes: [3]        # analysis not finished: shown as a warning, not as passed
+  artifacts:
+    when: always
+    paths: [eyeon-report/]
+    reports:
+      junit: eyeon-report/junit.xml
+      codequality: eyeon-report/gl-code-quality-report.json

@@ -1,0 +1,74 @@
+name: eyeon
+description: Check this repository's open source packages against your eyeon policy and keep the eyeon inventory up to date. Source code is never sent.
+author: Securithm
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  project-key:
+    description: eyeon API key with only the Inventory push feature (create it in the eyeon console). Store it as a repository secret. Builds from forks do not receive it.
+    required: false
+    default: ''
+  api-url:
+    description: eyeon API base address.
+    required: false
+    default: https://api.eyeon.io/api/v1
+  paths:
+    description: Optional. Only look under these directories (comma or newline separated, relative to the repository root).
+    required: false
+    default: ''
+  exclude:
+    description: Directory names to skip anywhere in the tree. .git is always skipped. Set to an empty string to skip only .git.
+    required: false
+    default: node_modules,vendor,fixtures,__fixtures__,testdata
+  skip-formats:
+    description: Optional. Format ids from eyeon's format table to leave out (comma separated). The log shows each file's format id with dry-run.
+    required: false
+    default: ''
+  sbom:
+    description: Also send the GitHub dependency graph SBOM of this repository (needs permissions contents read).
+    required: false
+    default: 'true'
+  github-token:
+    description: Token used only to read the dependency graph SBOM from GitHub. It is never sent to eyeon.
+    required: false
+    default: ${{ github.token }}
+  record:
+    description: Update the eyeon inventory from this build. auto = only on the main branch, never on a pull request. true or false to decide yourself.
+    required: false
+    default: auto
+  wait-minutes:
+    description: How long to wait for packages that are still being analyzed (0 to 60).
+    required: false
+    default: '5'
+  on-incomplete:
+    description: What to do when some packages still have no result. warn = the build continues with a warning, fail = exit code 3.
+    required: false
+    default: warn
+  on-error:
+    description: What to do when eyeon gives no result (unreachable, rejected, no key). warn = the build continues with a warning, fail = exit code 2.
+    required: false
+    default: warn
+  report-dir:
+    description: Optional. Write junit.xml, gl-code-quality-report.json and summary.md to this directory.
+    required: false
+    default: ''
+  dry-run:
+    description: List what would be sent without sending anything (no project key needed).
+    required: false
+    default: 'false'
+
+outputs:
+  result:
+    description: passed, review, incomplete, blocked, nothing_to_check or not_checked.
+  files-sent:
+    description: Number of files sent.
+  sbom:
+    description: '"included", or the reason the SBOM was not included.'
+  snapshot:
+    description: Snapshot id eyeon returned for this upload.
+
+runs:
+  using: node24
+  main: index.js
